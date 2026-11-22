@@ -5,15 +5,21 @@ import { getAnnouncementById } from '@/services/announcementUtils';
 
 export default function AnnouncementDetailScreen() {
   const params = useLocalSearchParams<{ id?: string | string[] }>();
-  const rawId = typeof params.id === 'string' ? params.id : Array.isArray(params.id) ? params.id[0] : undefined;
-  const normalizedId = rawId?.trim();
+  const normalizedId = typeof params.id === 'string' ? params.id.trim() : undefined;
+  const handleBack = () => {
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace('/announcements');
+    }
+  };
 
   if (!normalizedId) {
     return (
       <View style={styles.container}>
         <Text style={styles.title}>Announcement Not Found</Text>
         <Text style={styles.message}>No announcement ID was provided.</Text>
-        <Pressable onPress={() => router.back()} style={styles.button}>
+        <Pressable onPress={handleBack} style={styles.button}>
           <Text style={styles.buttonText}>Go Back</Text>
         </Pressable>
       </View>
@@ -27,7 +33,7 @@ export default function AnnouncementDetailScreen() {
       <View style={styles.container}>
         <Text style={styles.title}>Announcement Not Found</Text>
         <Text style={styles.message}>We could not find an announcement with ID: {normalizedId}</Text>
-        <Pressable onPress={() => router.back()} style={styles.button}>
+        <Pressable onPress={handleBack} style={styles.button}>
           <Text style={styles.buttonText}>Go Back</Text>
         </Pressable>
       </View>
@@ -47,7 +53,7 @@ export default function AnnouncementDetailScreen() {
           {announcement.details ?? 'No additional details are available for this announcement.'}
         </Text>
 
-        <Pressable onPress={() => router.back()} style={styles.button}>
+        <Pressable onPress={handleBack} style={styles.button}>
           <Text style={styles.buttonText}>Back to Announcements</Text>
         </Pressable>
       </View>

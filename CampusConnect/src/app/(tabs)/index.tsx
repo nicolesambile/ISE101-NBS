@@ -7,9 +7,9 @@ import {
   View,
 } from 'react-native';
 
-import ActionButton from '../components/ActionButton';
-import AnnouncementPanel from '../components/AnnouncementPanel';
-import SectionHeading from '../components/SectionHeading';
+import ActionButton from '@/components/ActionButton';
+import AnnouncementPanel from '@/components/AnnouncementPanel';
+import SectionHeading from '@/components/SectionHeading';
 import { sampleAnnouncements } from '@/services/announcementUtils';
 
 export default function HomeScreen() {
@@ -36,10 +36,10 @@ export default function HomeScreen() {
 
         <ActionButton
           title="View All Announcements"
-          onPress={() => router.push('/explore')}
+          onPress={() => router.push('/announcements')}
         />
         <Image
-          source={require('../../assets/images/campus-banner.png')}
+          source={require('../../../assets/images/campus-banner.png')}
           style={styles.banner}
           accessibilityLabel="Santa Rita College campus seal"
         />

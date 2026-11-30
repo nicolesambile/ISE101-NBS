@@ -46,6 +46,17 @@ export default function HomeScreen() {
       </View>
 
       <View style={styles.card}>
+        <Text style={styles.cardTitle}>Student Profile</Text>
+        <Text style={styles.cardText}>
+          View your CampusConnect student profile.
+        </Text>
+        <ActionButton
+          title="View Profile"
+          onPress={() => router.push('/profile')}
+        />
+      </View>
+
+      <View style={styles.card}>
         <Text style={styles.cardTitle}>Announcement Utility Test</Text>
         <Text style={styles.cardText}>
           Total Announcements: {sampleAnnouncements.length}

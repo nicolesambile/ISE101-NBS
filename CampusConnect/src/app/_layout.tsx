@@ -23,6 +23,10 @@ export default function RootLayout() {
             name="announcements/submit"
             options={{ headerShown: true, title: 'Create Announcement' }}
           />
+          <Stack.Screen
+            name="announcements/remote"
+            options={{ headerShown: true, title: 'Remote Announcements' }}
+          />
         </Stack>
       </ThemeProvider>
     </AnnouncementProvider>

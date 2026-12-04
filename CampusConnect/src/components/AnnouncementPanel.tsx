@@ -44,6 +44,12 @@ export default function AnnouncementPanel() {
           onPress={() => router.push('/announcements/submit')}
         />
       </View>
+      <View style={styles.createButton}>
+        <ActionButton
+          title="View Remote Announcements"
+          onPress={() => router.push('/announcements/remote')}
+        />
+      </View>
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.list}>
         {announcements.map(announcement => (

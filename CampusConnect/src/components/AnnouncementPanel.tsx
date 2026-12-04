@@ -5,9 +5,12 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { sampleAnnouncements } from '../../services/announcementUtils';
 import type { Announcement } from '../../types/announcement';
 import AnnouncementCard from './AnnouncementCard';
+import ActionButton from './ActionButton';
+import { useAnnouncementContext } from '@/context/AnnouncementContext';
 
 export default function AnnouncementPanel() {
   const [announcements, setAnnouncements] = useState<Announcement[]>(sampleAnnouncements);
+  const { submittedCount } = useAnnouncementContext();
 
   const unreadCount = useMemo(
     () => announcements.filter(announcement => !announcement.read).length,
@@ -32,6 +35,15 @@ export default function AnnouncementPanel() {
     <View style={styles.container}>
       <Text style={styles.heading}>Campus Announcements</Text>
       <Text style={styles.counter}>Unread Announcements: {unreadCount}</Text>
+      <Text style={styles.submittedCounter}>
+        Submitted Announcement Drafts: {submittedCount}
+      </Text>
+      <View style={styles.createButton}>
+        <ActionButton
+          title="Create Announcement"
+          onPress={() => router.push('/announcements/submit')}
+        />
+      </View>
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.list}>
         {announcements.map(announcement => (
@@ -68,6 +80,16 @@ const styles = StyleSheet.create({
     color: '#2563EB',
     marginBottom: 12,
     textAlign: 'left',
+  },
+  submittedCounter: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: '#374151',
+    marginBottom: 12,
+  },
+  createButton: {
+    width: '100%',
+    marginBottom: 12,
   },
   list: {
     width: '100%',

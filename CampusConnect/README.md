@@ -3,6 +3,7 @@
 ## CampusConnect learning modules
 
 - Week 9 database design documentation: [docs/WEEK9_DATABASE_DESIGN.md](docs/WEEK9_DATABASE_DESIGN.md)
+- Week 10 Supabase setup: [docs/WEEK10_SUPABASE_SETUP.md](docs/WEEK10_SUPABASE_SETUP.md)
 
 This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
 

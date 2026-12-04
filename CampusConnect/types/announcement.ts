@@ -1,9 +1,14 @@
 export type AnnouncementCategory = 'Academic' | 'Events' | 'Notice' | 'Community';
 
 export interface Announcement {
-    id: string;
-    title: string;
-    category: AnnouncementCategory;
-    read: boolean;
-    details?: string;
+  id: string;
+  announcementId: string;
+  title: string;
+  body: string;
+  category: AnnouncementCategory;
+  authorId: string;
+  publishedAt: string;
+  read: boolean;
+  isRead: boolean;
+  details?: string;
 }

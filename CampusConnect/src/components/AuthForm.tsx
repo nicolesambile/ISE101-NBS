@@ -28,6 +28,13 @@ function getSafeError(error: unknown, mode: AuthFormProps['mode']) {
   if (message.includes('email not confirmed')) {
     return 'Confirm your email before signing in.';
   }
+  if (
+    message.includes('failed to fetch') ||
+    message.includes('network') ||
+    message.includes('could not resolve')
+  ) {
+    return 'Cannot reach Supabase. Check the project URL and internet connection.';
+  }
 
   return mode === 'login'
     ? 'Unable to sign in. Check your details and try again.'
@@ -45,6 +52,11 @@ export default function AuthForm({ mode, configurationError }: AuthFormProps) {
   const handleSubmit = async () => {
     setError('');
     setMessage('');
+
+    if (configurationError) {
+      setError(configurationError);
+      return;
+    }
 
     if (!email.trim() || !password) {
       setError('Enter both your email and password.');

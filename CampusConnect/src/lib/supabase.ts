@@ -7,11 +7,17 @@ import { AppState, Platform } from 'react-native';
 const url = process.env.EXPO_PUBLIC_SUPABASE_URL?.trim();
 const key = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim();
 
+const normalizedUrl = url?.toLowerCase() ?? '';
+const normalizedKey = key?.toLowerCase() ?? '';
+
 export const isSupabaseConfigured =
-  Boolean(url) &&
-  Boolean(key) &&
-  !url?.includes('YOUR_PROJECT_ID') &&
-  !key?.includes('YOUR_PUBLISHABLE_KEY');
+  Boolean(normalizedUrl) &&
+  Boolean(normalizedKey) &&
+  !normalizedUrl.includes('your_project_id') &&
+  !normalizedUrl.includes('your-project-id') &&
+  normalizedUrl.includes('.supabase.co') &&
+  !normalizedKey.includes('your_publishable_key') &&
+  !normalizedKey.includes('your-publishable-key');
 
 const memoryStorage = new Map<string, string>();
 

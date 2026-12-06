@@ -16,26 +16,23 @@ import {
   updateTask,
   type CampusTaskRecord,
 } from '@/data/tasks';
-import { isSupabaseConfigured, supabase } from '@/lib/supabase';
+import { useAuth } from '@/context/AuthContext';
 
 export default function TasksScreen() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const { session } = useAuth();
   const [tasks, setTasks] = useState<CampusTaskRecord[]>([]);
   const [loading, setLoading] = useState(false);
-  const [authLoading, setAuthLoading] = useState(true);
-  const [signedIn, setSignedIn] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [taskTitle, setTaskTitle] = useState('');
 
-  const showError = (operationError: unknown) => {
+  const showError = useCallback((operationError: unknown) => {
     setError(
       operationError instanceof Error
         ? operationError.message
         : 'The operation could not be completed.',
     );
-  };
+  }, []);
 
   const refreshTasks = useCallback(async () => {
     setLoading(true);
@@ -51,126 +48,15 @@ export default function TasksScreen() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [showError]);
 
   useEffect(() => {
-    let mounted = true;
-
-    const syncSession = async () => {
-      if (!isSupabaseConfigured) {
-        if (mounted) {
-          setSignedIn(false);
-          setAuthLoading(false);
-          setError(
-            'Supabase is not configured. Add the project URL and publishable key to .env.',
-          );
-        }
-        return;
-      }
-
-      try {
-        const { data, error: sessionError } = await supabase.auth.getSession();
-        if (sessionError) {
-          throw sessionError;
-        }
-        if (mounted) {
-          setSignedIn(Boolean(data.session));
-          if (data.session) {
-            void refreshTasks();
-          }
-        }
-      } catch (operationError) {
-        if (mounted) {
-          showError(operationError);
-        }
-      } finally {
-        if (mounted) {
-          setAuthLoading(false);
-        }
-      }
-    };
-
-    void syncSession();
-
-    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (!mounted) {
-        return;
-      }
-      setSignedIn(Boolean(session));
-      if (session) {
-        void refreshTasks();
-      } else {
-        setTasks([]);
-      }
-    });
-
-    return () => {
-      mounted = false;
-      data.subscription.unsubscribe();
-    };
-  }, [refreshTasks]);
-
-  const handleSignIn = async () => {
-    setAuthLoading(true);
-    setError('');
-    setMessage('');
-
-    try {
-      if (!isSupabaseConfigured) {
-        throw new Error('Supabase is not configured.');
-      }
-      const { error: signInError } = await supabase.auth.signInWithPassword({
-        email: email.trim(),
-        password,
-      });
-      if (signInError) {
-        throw signInError;
-      }
-      setMessage('Signed in successfully.');
-      setPassword('');
-    } catch (operationError) {
-      showError(operationError);
-    } finally {
-      setAuthLoading(false);
+    if (session) {
+      // Initial task loading follows successful session restoration.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      void refreshTasks();
     }
-  };
-
-  const handleSignUp = async () => {
-    setAuthLoading(true);
-    setError('');
-    setMessage('');
-
-    try {
-      if (!isSupabaseConfigured) {
-        throw new Error('Supabase is not configured.');
-      }
-      const { error: signUpError } = await supabase.auth.signUp({
-        email: email.trim(),
-        password,
-      });
-      if (signUpError) {
-        throw signUpError;
-      }
-      setMessage('Account created. Check email confirmation if required.');
-      setPassword('');
-    } catch (operationError) {
-      showError(operationError);
-    } finally {
-      setAuthLoading(false);
-    }
-  };
-
-  const handleSignOut = async () => {
-    setError('');
-    setMessage('');
-    const { error: signOutError } = await supabase.auth.signOut();
-    if (signOutError) {
-      showError(signOutError);
-      return;
-    }
-    setTasks([]);
-    setMessage('Signed out.');
-  };
+  }, [refreshTasks, session]);
 
   const handleCreate = async () => {
     setLoading(true);
@@ -180,8 +66,8 @@ export default function TasksScreen() {
     try {
       await createTask(taskTitle);
       setTaskTitle('');
-      setMessage('Task created successfully.');
       await refreshTasks();
+      setMessage('Task created successfully.');
     } catch (operationError) {
       showError(operationError);
     } finally {
@@ -196,8 +82,8 @@ export default function TasksScreen() {
 
     try {
       await updateTask(task.id, !task.is_complete);
-      setMessage('Task updated successfully.');
       await refreshTasks();
+      setMessage('Task updated successfully.');
     } catch (operationError) {
       showError(operationError);
     } finally {
@@ -212,8 +98,8 @@ export default function TasksScreen() {
 
     try {
       await deleteTask(task.id);
-      setMessage('Task deleted successfully.');
       await refreshTasks();
+      setMessage('Task deleted successfully.');
     } catch (operationError) {
       showError(operationError);
     } finally {
@@ -256,58 +142,11 @@ export default function TasksScreen() {
     </View>
   );
 
-  if (authLoading) {
+  if (!session) {
     return (
       <View style={styles.centered}>
         <ActivityIndicator size="large" color="#2563EB" />
-        <Text style={styles.statusText}>Checking authentication...</Text>
-      </View>
-    );
-  }
-
-  if (!signedIn) {
-    return (
-      <View style={styles.container}>
-        <View style={styles.authCard}>
-          <Text style={styles.heading}>Campus Tasks</Text>
-          <Text style={styles.subtitle}>Sign in to manage your protected tasks.</Text>
-
-          <Text style={styles.label}>Email</Text>
-          <TextInput
-            value={email}
-            onChangeText={setEmail}
-            autoCapitalize="none"
-            keyboardType="email-address"
-            placeholder="student@example.test"
-            style={styles.input}
-          />
-          <Text style={styles.label}>Password</Text>
-          <TextInput
-            value={password}
-            onChangeText={setPassword}
-            secureTextEntry
-            placeholder="Your password"
-            style={styles.input}
-          />
-
-          {error ? <Text style={styles.errorText}>{error}</Text> : null}
-          {message ? <Text style={styles.successText}>{message}</Text> : null}
-
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => void handleSignIn()}
-            style={({ pressed }) => [styles.primaryButton, pressed && styles.pressed]}
-          >
-            <Text style={styles.primaryButtonText}>Sign In</Text>
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => void handleSignUp()}
-            style={({ pressed }) => [styles.secondaryButton, pressed && styles.pressed]}
-          >
-            <Text style={styles.secondaryButtonText}>Create Account</Text>
-          </Pressable>
-        </View>
+        <Text style={styles.statusText}>Opening your protected tasks...</Text>
       </View>
     );
   }
@@ -316,13 +155,6 @@ export default function TasksScreen() {
     <View style={styles.container}>
       <View style={styles.taskHeader}>
         <Text style={styles.heading}>My Campus Tasks</Text>
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => void handleSignOut()}
-          style={({ pressed }) => [styles.signOutButton, pressed && styles.pressed]}
-        >
-          <Text style={styles.signOutText}>Sign Out</Text>
-        </Pressable>
       </View>
 
       <View style={styles.createRow}>
@@ -377,33 +209,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  authCard: {
-    width: '100%',
-    maxWidth: 520,
-    alignSelf: 'center',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: '#DDE7F3',
-    padding: 20,
-  },
   heading: {
     flex: 1,
     fontSize: 24,
     fontWeight: '800',
     color: '#111827',
-  },
-  subtitle: {
-    color: '#475569',
-    fontSize: 14,
-    marginTop: 8,
-    marginBottom: 16,
-  },
-  label: {
-    color: '#1F2937',
-    fontSize: 14,
-    fontWeight: '700',
-    marginBottom: 6,
   },
   input: {
     minHeight: 48,
@@ -427,31 +237,10 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontWeight: '700',
   },
-  secondaryButton: {
-    minHeight: 44,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: '#CBD5E1',
-    backgroundColor: '#FFFFFF',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  secondaryButtonText: {
-    color: '#334155',
-    fontWeight: '700',
-  },
   taskHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     marginBottom: 12,
-  },
-  signOutButton: {
-    minHeight: 44,
-    justifyContent: 'center',
-  },
-  signOutText: {
-    color: '#2563EB',
-    fontWeight: '700',
   },
   createRow: {
     flexDirection: 'row',

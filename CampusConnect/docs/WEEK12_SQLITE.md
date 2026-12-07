@@ -11,7 +11,9 @@ CampusConnect now includes a separate local task feature:
 - CRUD service: `src/db/localTaskService.ts`
 - Screen: `src/app/(tabs)/local-tasks.tsx`
 
-The Local Tasks tab stores records on the device using Expo SQLite. It does not synchronize with Supabase or modify the existing cloud `campus_tasks` table.
+The Local Tasks tab stores records on the device using Expo SQLite and remains
+separate from the existing cloud Tasks tab. Week 13 added explicit, manual
+syncing for account-assigned records; see [WEEK13_OFFLINE_SYNC.md](./WEEK13_OFFLINE_SYNC.md).
 
 ## Persistence
 
@@ -24,7 +26,8 @@ No reset or `DROP TABLE` operation is used.
 - Select tasks ordered by descending ID.
 - Insert trimmed titles using a parameter.
 - Update completion using `0` or `1` and a task ID parameter.
-- Delete a task using an ID parameter.
+- Mark a task for deletion using its ID parameter. Week 13 retains a local
+  tombstone until its cloud deletion succeeds.
 
 ## Testing
 
